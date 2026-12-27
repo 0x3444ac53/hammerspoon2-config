@@ -1,0 +1,13 @@
+node_modules/
+compiled/
+*.tsbuildinfo
+Spoons/
+hammerspoon.d.ts
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+*.swp
+*.swo
+Seal*
