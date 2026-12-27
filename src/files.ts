@@ -1,7 +1,3 @@
-const RuleEngine = hs.spoons.load("RuleEngine")
-const { evaluate } = RuleEngine
-
-
 type FilePath = string;
 
 // Predicates
@@ -102,6 +98,7 @@ export function organiseDirectory(directory: string): void {
         });
 }
 export function organise(path: FilePath) {
+    const { evaluate } = hs.spoons.load("RuleEngine")
     return evaluate(path, rules)?.();
 }
 export function watchDirectory(directory: string) {
@@ -113,7 +110,6 @@ export function watchDirectory(directory: string) {
         .setCallback((paths, flags) => {
             paths.forEach((path, i) => {
                 const events = flags[i];
-
                 if (events.includes("ownEvent")) return;
 
                 if (
