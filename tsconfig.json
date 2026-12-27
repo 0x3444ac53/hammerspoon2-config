@@ -48,7 +48,8 @@
   "include": [
     "*.ts",
     "src/**/*.ts",
-    "Spoons/*/init.d.ts"
+    "Spoons/*/init.d.ts",
+    "/Users/Nora/repos/RuleEngine/RuleEngine.spoon2/init.d.ts"
   ],
 
   // Exclude output and dependencies

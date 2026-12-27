@@ -1,6 +1,6 @@
 type FilePath = string;
 type FilePredicate = (path: FilePath) => boolean;
-type FileAction = (path: FilePath) => () => FilePath;
+type FileAction = (path: FilePath) => () => FilePath | Promise<FilePath>;
 
 type FileRule = {
   predicate: FilePredicate;
@@ -57,11 +57,33 @@ export function move(directory: FilePath) {
   };
 }
 
+async function organiseSafely(
+  directory: FilePath,
+  path: FilePath,
+  rules: readonly FileRule[],
+): Promise<void> {
+  try {
+    await organise(directory, path, rules);
+  } catch (error) {
+    console.log(`Failed on ${path}:`, error);
+  }
+}
+
+export function remove(path: FilePath): () => FilePath {
+  return () => {
+    if (hs.fs.deletePath(path)) {
+      return path;
+    } else {
+      throw new Error(`Could not delete ${path}`);
+    }
+  };
+}
+
 export function organise(
   directory: FilePath,
   path: FilePath,
   rules: readonly FileRule[],
-): FilePath | undefined {
+): FilePath | Promise<FilePath> | undefined {
   const root = hs.fs.pathToAbsolute(directory);
   if (root === null) throw new Error(`Cannot resolve ${directory}`);
   const isEligible = eligible(root);
@@ -80,7 +102,7 @@ export function organiseDirectory(
   const items = hs.fs.list(root);
   if (items === null)
     throw new Error(`Cannot peek at contents of ${directory}`);
-  items.forEach((item) => organise(directory, `${root}/${item}`, rules));
+  items.forEach((item) => organiseSafely(directory, `${root}/${item}`, rules));
 }
 
 export function watchDirectory(
@@ -99,7 +121,7 @@ export function watchDirectory(
           ) &&
           !flags[i].includes("ownEvent")
         ) {
-          organise(root, path, rules);
+          organiseSafely(root, path, rules);
         }
       });
     })

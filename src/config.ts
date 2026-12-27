@@ -1,12 +1,36 @@
 import { setupSpoons } from "./spoons";
 import { setupKeybinds } from "./keys";
 import { hasExtension, move, organiseDirectory, watchDirectory } from "./files";
+import { selectBook } from "./books";
+
 setupSpoons();
 setupKeybinds();
+
+function protonDrive() {
+  const cs = hs.fs.pathToAbsolute("~/Library/CloudStorage/");
+  if (!cs) {
+    throw new Error("No CloudStorage");
+  }
+  return `${cs}/${hs.fs.list(cs)?.find((name) => name.includes("Proton"))}`;
+}
+
 hs.spoons.use("RuleEngine", {
   source: "0x3444ac53/hs2-ruleengine",
   path: "~/repos/RuleEngine/RuleEngine.spoon2/",
   fn: () => {
+    const books = "~/.local/share/weechat/xfer/";
+    const bookHelper = [
+      {
+        predicate: hasExtension("txt.zip"),
+        action: selectBook,
+      },
+      {
+        predicate: hasExtension("epub"),
+        action: move(`${protonDrive()}/Books`),
+      },
+    ];
+    watchDirectory(books, bookHelper);
+
     const downloads = "~/Downloads";
     const downloadRules = [
       {
