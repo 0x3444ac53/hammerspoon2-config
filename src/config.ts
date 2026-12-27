@@ -1,8 +1,12 @@
 import {setupSpoons} from "./spoons"
 import {setupKeybinds} from "./keys"
-import { organiseDirectory, watchDirectory } from "./files"
 setupSpoons()
 setupKeybinds()
-organiseDirectory("~/Downloads/")
-const dw = watchDirectory("~/Downloads/")
-dw.start()
+hs.spoons.use(
+  "RuleEngine",
+  {source: "0x3444ac53/hs2-RuleEngine"}
+  ).then(async () => {
+    const {organiseDirectory, watchDirectory} = await import("./files");
+    organiseDirectory("~/Downloads/")
+    watchDirectory("~/Downloads/")
+  })

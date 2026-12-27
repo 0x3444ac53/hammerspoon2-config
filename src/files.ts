@@ -1,8 +1,6 @@
-const RuleEngine = hs.spoons.load("RuleEngine", {
-  path : "~/repos/RuleEngine/RuleEngine.spoon2/"
-});
+const RuleEngine = hs.spoons.load("RuleEngine")
+const { evaluate } = RuleEngine
 
-const { evaluate } = RuleEngine;
 
 type FilePath = string;
 
