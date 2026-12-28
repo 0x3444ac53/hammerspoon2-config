@@ -1,4 +1,4 @@
-import { selectBook } from "./books";
+import { chooseBook, extractSearchResults, parseSearchResults } from "./books";
 import {
 	type FilePath,
 	type FilePredicate,
@@ -8,6 +8,7 @@ import {
 	isHidden,
 	isTemporary,
 	move,
+	remove,
 	scanDirectory,
 	watchDirectory,
 } from "./files";
@@ -95,11 +96,43 @@ engine.register({
 	rules: [
 		{
 			predicate: hasExtension("txt.zip"),
-			action: selectBook,
+			action: (path) =>
+				extractSearchResults(path)
+					.then(parseSearchResults)
+					.then(chooseBook)
+					.then(hs.pasteboard.writeString)
+					.then(() => remove(path)),
 		},
 		{
 			predicate: hasExtension("epub"),
-			action: move(`${protonDrive()}/Books`),
+			action: (path) =>
+				hs.task
+					.runAsync("/opt/homebrew/bin/exiftool", [
+						"-json",
+						"-Title",
+						"-Creator",
+						path,
+					])
+					.then(({ stdout }) => JSON.parse(stdout)[0])
+					.then(({ Title, Creator }) => {
+						const sanitise = (value: string) =>
+							value
+								.replace(/[<>:"/\\|?*\p{Cc}]/gu, "")
+								.replace(/\s+/g, " ")
+								.trim();
+						const title = sanitise(Title ?? "");
+						const authors = [Creator ?? []]
+							.flat()
+							.map((value) => value)
+							.filter(Boolean)
+							.join(", ");
+						if (!title) return undefined;
+						return authors ? `${authors} - ${title}.epub` : `${title}.epub`;
+					})
+					.then((name) => {
+						return name ? move(books, name)(path) : path;
+					})
+					.then(move(`${protonDrive()}/Books`)),
 		},
 	],
 });

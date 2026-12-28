@@ -1,9 +1,7 @@
-import { remove } from "./files";
-
 const shellQuote = (value: string): string =>
 	`'${value.replace(/'/g, "'\\''")}'`;
 
-async function extractSearchResults(path: string): Promise<string> {
+export async function extractSearchResults(path: string): Promise<string> {
 	const result = await hs.task.shell(`/usr/bin/unzip -p ${shellQuote(path)}`);
 
 	if (result.exitCode !== 0)
@@ -14,11 +12,11 @@ async function extractSearchResults(path: string): Promise<string> {
 	return result.stdout;
 }
 
-function parseSearchResults(contents: string): string[] {
+export function parseSearchResults(contents: string): string[] {
 	return contents.split(/\r?\n/).filter((val) => val.startsWith("!"));
 }
 
-function chooseBook(results: string[]): Promise<string> {
+export function chooseBook(results: string[]): Promise<string> {
 	return new Promise<string>((resolve, reject) => {
 		const choices = results.map((text) => ({ text }));
 		const chooser = hs.chooser.create().setChoices(choices);
@@ -37,15 +35,8 @@ function chooseBook(results: string[]): Promise<string> {
 	});
 }
 
-function copyToClipboard(text: string): string {
+export function copyToClipboard(text: string): string {
 	hs.pasteboard.writeString(text);
 	return text;
 }
 
-export function selectBook(path: string): Promise<string> {
-	return extractSearchResults(path)
-		.then(parseSearchResults)
-		.then(chooseBook)
-		.then(copyToClipboard)
-		.then(() => remove(path));
-}

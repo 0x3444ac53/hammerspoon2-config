@@ -31,22 +31,22 @@ export const isTemporary: FilePredicate = hasExtension(
 	"tmp",
 );
 
-export function move(directory: FilePath): FileAction {
+export function move(directory: FilePath, newFileName?: string): FileAction {
 	return (source: FilePath): FilePath => {
-		const destination = `${directory}/${filename(source)}`;
-
+		const destination = `${directory.replace(/\/$/, "")}/${
+		  (newFileName ??
+		  filename(source)).replace(/\/^/, "")
+		}`;
+    console.log(destination);
 		if (!hs.fs.isDirectory(directory) && !hs.fs.mkdir(directory)) {
 			throw new Error(`Unable to create ${directory}`);
 		}
-
 		if (hs.fs.exists(destination)) {
 			throw new Error(`File already exists at ${destination}`);
 		}
-
 		if (!hs.fs.move(source, destination)) {
 			throw new Error(`Unable to move ${source} to ${destination}`);
 		}
-
 		return destination;
 	};
 }
