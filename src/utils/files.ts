@@ -33,11 +33,10 @@ export const isTemporary: FilePredicate = hasExtension(
 
 export function move(directory: FilePath, newFileName?: string): FileAction {
 	return (source: FilePath): FilePath => {
-		const destination = `${directory.replace(/\/$/, "")}/${
-		  (newFileName ??
-		  filename(source)).replace(/\/^/, "")
-		}`;
-    console.log(destination);
+		const destination = `${directory.replace(/\/$/, "")}/${(
+			newFileName ?? filename(source)
+		).replace(/\/^/, "")}`;
+		console.log(destination);
 		if (!hs.fs.isDirectory(directory) && !hs.fs.mkdir(directory)) {
 			throw new Error(`Unable to create ${directory}`);
 		}

@@ -1,4 +1,4 @@
-import { tile, tileDirection } from "./tiling";
+import { tile, tileDirection } from "./utils/tiling";
 
 export function setupKeybinds() {
 	const mods = ["cmd", "ctrl"];

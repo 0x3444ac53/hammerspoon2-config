@@ -39,4 +39,3 @@ export function copyToClipboard(text: string): string {
 	hs.pasteboard.writeString(text);
 	return text;
 }
-
