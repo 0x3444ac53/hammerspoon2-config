@@ -1,8 +1,9 @@
 import { setupKeybinds } from "./keys";
-import { engine } from "./rules";
 import { setupSpoons } from "./spoons";
+import { setupModes } from "./modes";
+import { setupFileWatching } from "./fileWatching";
 
 setupSpoons();
 setupKeybinds();
-engine.startAll();
-console.log(engine.list());
+setupModes();
+setupFileWatching();

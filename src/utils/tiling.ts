@@ -1,6 +1,6 @@
 export type Tile = [x: number, y: number, w: number, h: number];
 
-function tileFrame(screen: HSRect, [x, y, w, h]: Tile): HSRect {
+export function tileFrame(screen: HSRect, [x, y, w, h]: Tile): HSRect {
 	return new HSRect(
 		screen.x + screen.w * x,
 		screen.y + screen.h * y,
