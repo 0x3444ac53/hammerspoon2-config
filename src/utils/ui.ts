@@ -3,35 +3,33 @@ type TaskResult = Awaited<ReturnType<typeof hs.task.runAsync>>;
 let outputWindow: HSUIWindow | undefined;
 
 function escapeHTML(text: string): string {
-    return text
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#39;");
+	return text
+		.replaceAll("&", "&amp;")
+		.replaceAll("<", "&lt;")
+		.replaceAll(">", "&gt;")
+		.replaceAll('"', "&quot;")
+		.replaceAll("'", "&#39;");
 }
 
 function closeOutput(): void {
-    const window = outputWindow;
-    outputWindow = undefined;
-    window?.destroy();
+	const window = outputWindow;
+	outputWindow = undefined;
+	window?.destroy();
 }
 
 export function showTaskResult(
-    title: string,
-    { stdout, stderr, exitCode }: TaskResult,
+	title: string,
+	{ stdout, stderr, exitCode }: TaskResult,
 ): void {
-    closeOutput();
+	closeOutput();
 
-    const success = exitCode === 0;
-    const status = success ? "Completed successfully" : "Failed";
-    const statusColor = success ? "#a6e3a1" : "#f38ba8";
+	const success = exitCode === 0;
+	const status = success ? "Completed successfully" : "Failed";
+	const statusColor = success ? "#a6e3a1" : "#f38ba8";
 
-    const output = [stdout, stderr]
-        .filter(Boolean)
-        .join("\n\n");
+	const output = [stdout, stderr].filter(Boolean).join("\n\n");
 
-    const html = `
+	const html = `
 <!DOCTYPE html>
 <html>
 <head>
@@ -162,12 +160,16 @@ export function showTaskResult(
             <pre>${escapeHTML(stdout || "No output")}</pre>
         </section>
 
-        ${stderr ? `
+        ${
+					stderr
+						? `
         <section>
             <h2>Standard error</h2>
             <pre class="stderr">${escapeHTML(stderr)}</pre>
         </section>
-        ` : ""}
+        `
+						: ""
+				}
     </main>
 
     <footer>
@@ -199,44 +201,42 @@ export function showTaskResult(
 </body>
 </html>`;
 
-    const webview = hs.ui.webview()
-        .onMessage("copy", () => {
-            hs.pasteboard.writeString(output);
-            return true;
-        })
-        .onMessage("close", () => {
-            closeOutput();
-        })
-        .loadHTML(html);
+	const webview = hs.ui
+		.webview()
+		.onMessage("copy", () => {
+			hs.pasteboard.writeString(output);
+			return true;
+		})
+		.onMessage("close", () => {
+			closeOutput();
+		})
+		.loadHTML(html);
 
-    const screen = hs.screen.main()?.frame;
+	const screen = hs.screen.main()?.frame;
 
-    const w = Math.min(800, screen?.w ?? 800);
-    const h = Math.min(600, screen?.h ?? 600);
+	const w = Math.min(800, screen?.w ?? 800);
+	const h = Math.min(600, screen?.h ?? 600);
 
-    const x = screen
-        ? screen.x + (screen.w - w) / 2
-        : 100;
+	const x = screen ? screen.x + (screen.w - w) / 2 : 100;
 
-    const y = screen
-        ? screen.y + (screen.h - h) / 2
-        : 100;
+	const y = screen ? screen.y + (screen.h - h) / 2 : 100;
 
-    const window = hs.ui.window({ x, y, w, h })
-        .windowTitle(title)
-        .titled(true)
-        .closable(true)
-        .allowResize(true)
-        .backgroundColor("#1e1e2e")
-        .webview(webview);
+	const window = hs.ui
+		.window({ x, y, w, h })
+		.windowTitle(title)
+		.titled(true)
+		.closable(true)
+		.allowResize(true)
+		.backgroundColor("#1e1e2e")
+		.webview(webview);
 
-    outputWindow = window;
+	outputWindow = window;
 
-    window.onHide(() => {
-        if (outputWindow === window) {
-            closeOutput();
-        }
-    });
+	window.onHide(() => {
+		if (outputWindow === window) {
+			closeOutput();
+		}
+	});
 
-    window.show();
+	window.show();
 }

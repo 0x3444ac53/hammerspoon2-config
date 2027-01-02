@@ -43,7 +43,7 @@ export function createOverlay(text: string, rows: OverlayRow[] = []): Overlay {
 						text: row.label,
 						frame: { x: horizontalPadding, y: y, w: labelWidth, h: rowHeight },
 						textAlignment: "center",
-						textSize: 13
+						textSize: 13,
 					},
 					{
 						type: "text",

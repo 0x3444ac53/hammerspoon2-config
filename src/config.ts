@@ -1,7 +1,7 @@
-import { setupKeybinds } from "./keys";
-import { setupSpoons } from "./spoons";
-import { setupModes } from "./modes";
 import { setupFileWatching } from "./fileWatching";
+import { setupKeybinds } from "./keys";
+import { setupModes } from "./modes";
+import { setupSpoons } from "./spoons";
 
 setupSpoons();
 setupKeybinds();

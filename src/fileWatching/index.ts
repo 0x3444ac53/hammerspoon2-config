@@ -8,5 +8,5 @@ fileWatchingEngine.register(booksAutomation);
 fileWatchingEngine.register(downloadsAutomation);
 
 export function setupFileWatching(): void {
-  fileWatchingEngine.startAll();
+	fileWatchingEngine.startAll();
 }

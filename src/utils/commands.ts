@@ -1,7 +1,6 @@
 type EventTypes = Parameters<typeof hs.eventtap.addWatcher>[0];
 
 type TapCallback = Parameters<typeof hs.eventtap.addWatcher>[1];
-
 export type TapEvent = Parameters<TapCallback>[0];
 type Source<T> = (emit: (event: T) => void) => () => void;
 
@@ -33,7 +32,7 @@ export function hotkeySource(
 	};
 }
 
-export function keyboardSource(
+export function eventTapSource(
 	events: EventTypes,
 	consume: boolean = false,
 ): (emit: (event: TapEvent) => void) => () => void {
@@ -42,11 +41,14 @@ export function keyboardSource(
 			emit(event);
 			return consume ? hs.eventtap.consume : hs.eventtap.emit;
 		});
+
 		if (!et) throw new Error("COULD NOT TAP EVENTS");
+
 		et.start();
 		return () => hs.eventtap.removeWatcher(et);
 	};
 }
+
 export function isKey(key: number | string): (event: TapEvent) => boolean {
 	const keyCode = typeof key === "number" ? key : hs.keycodes.map[key];
 	return (event) => event.keyCode === keyCode;
